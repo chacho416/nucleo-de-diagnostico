@@ -44,10 +44,83 @@ def abrir_ventana_principal(raiz, usuario_logeado, rol, callback_login):
 
     ventana.protocol("WM_DELETE_WINDOW", cerrar_sesion)
 
-    # Barra superior con botón CERRAR SESIÓN y el nombre completo del usuario
-    barra_superior = tk.Frame(ventana, bg="#1f4e78", height=38)
+    # Barra superior azul con menús integrados, saludo y botón CERRAR SESIÓN
+    barra_superior = tk.Frame(ventana, bg="#1f4e78", height=42)
     barra_superior.pack(fill="x")
 
+    def agregar_menu(titulo, opciones):
+        mb = tk.Menubutton(
+            barra_superior,
+            text=f"{titulo} ▾",
+            bg="#1f4e78",
+            fg="white",
+            activebackground="#163a5a",
+            activeforeground="white",
+            font=("Arial", 10, "bold"),
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            padx=12,
+            pady=5,
+            cursor="hand2"
+        )
+        menu = tk.Menu(mb, tearoff=0)
+        for etiqueta, comando in opciones:
+            menu.add_command(label=etiqueta, command=comando)
+        mb.config(menu=menu)
+        mb.pack(side="left", padx=4, pady=4)
+
+    # Opciones de menú dentro de la barra azul según el rol
+    if rol == "empleado":
+        agregar_menu("PACIENTES", [
+            ("Insertar (dar de alta)", lambda: paciente.insertar_paciente(ventana)),
+            ("Consultas Generales", lambda: paciente.consultas_generales(ventana)),
+        ])
+        agregar_menu("CITAS", [
+            ("Registrar cita", lambda: cita.registrar_cita(ventana)),
+            ("Consultas generales", lambda: cita.consultas_generales(ventana)),
+        ])
+
+    elif rol == "doctor":
+        agregar_menu("CITAS", [
+            ("Ver citas", lambda: cita.ver_citas_doctor(ventana)),
+        ])
+        agregar_menu("PACIENTES", [
+            ("Ver paciente", lambda: cita.ver_paciente_proxima_cita(ventana)),
+        ])
+        agregar_menu("CONSULTAS", [
+            ("Registrar consulta (diagnóstico)", lambda: consultas.registrar_consulta(ventana)),
+            ("Ver historial de consultas", lambda: consultas.consultas_generales(ventana)),
+        ])
+
+    elif rol == "admin":
+        agregar_menu("DOCTORES", [
+            ("Insertar doctor", lambda: doctores.insertar_doctor(ventana)),
+            ("Consultas generales", lambda: doctores.consultas_generales(ventana)),
+        ])
+        agregar_menu("EMPLEADOS", [
+            ("Insertar (agregar)", lambda: empleados.insertar_empleado(ventana)),
+            ("Consultas Generales", lambda: empleados.consultas_generales(ventana)),
+        ])
+        agregar_menu("PACIENTES", [
+            ("Insertar (dar de alta)", lambda: paciente.insertar_paciente(ventana)),
+            ("Consultas Generales", lambda: paciente.consultas_generales(ventana)),
+        ])
+        agregar_menu("MEDICAMENTOS", [
+            ("Insertar (dar de alta)", lambda: medicamentos.insertar_medicamento(ventana)),
+            ("Consultas generales", lambda: medicamentos.consultas_generales(ventana)),
+        ])
+        agregar_menu("CONSULTAS", [
+            ("Registrar consulta", lambda: consultas.registrar_consulta(ventana)),
+            ("Consultas generales", lambda: consultas.consultas_generales(ventana)),
+        ])
+        agregar_menu("CITAS", [
+            ("Registrar cita", lambda: cita.registrar_cita(ventana)),
+            ("Modificar cita", lambda: cita.modificar_cita(ventana)),
+            ("Consultas generales", lambda: cita.consultas_generales(ventana)),
+        ])
+
+    # Lado derecho de la barra azul: botón Cerrar Sesión y nombre del usuario
     tk.Button(
         barra_superior,
         text="CERRAR SESIÓN",
@@ -58,7 +131,7 @@ def abrir_ventana_principal(raiz, usuario_logeado, rol, callback_login):
         pady=3,
         cursor="hand2",
         command=cerrar_sesion
-    ).pack(side="left", padx=12, pady=5)
+    ).pack(side="right", padx=(8, 12), pady=6)
 
     tk.Label(
         barra_superior,
@@ -66,133 +139,8 @@ def abrir_ventana_principal(raiz, usuario_logeado, rol, callback_login):
         bg="#1f4e78",
         fg="white",
         font=("Arial", 11, "bold"),
-        padx=15
+        padx=10
     ).pack(side="right", pady=6)
-
-    # Barra de menús separada por tipo de usuario
-    barra_menu = tk.Menu(ventana)
-
-    if rol == "empleado":
-        menu_pacientes = tk.Menu(barra_menu, tearoff=0)
-        menu_pacientes.add_command(
-            label="Insertar (dar de alta)",
-            command=lambda: paciente.insertar_paciente(ventana)
-        )
-        menu_pacientes.add_command(
-            label="Consultas Generales",
-            command=lambda: paciente.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="PACIENTES", menu=menu_pacientes)
-
-        menu_citas = tk.Menu(barra_menu, tearoff=0)
-        menu_citas.add_command(
-            label="Registrar cita",
-            command=lambda: cita.registrar_cita(ventana)
-        )
-        menu_citas.add_command(
-            label="Consultas generales",
-            command=lambda: cita.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="CITAS", menu=menu_citas)
-
-    elif rol == "doctor":
-        menu_citas = tk.Menu(barra_menu, tearoff=0)
-        menu_citas.add_command(
-            label="Ver citas",
-            command=lambda: cita.ver_citas_doctor(ventana)
-        )
-        barra_menu.add_cascade(label="CITAS", menu=menu_citas)
-
-        menu_pacientes = tk.Menu(barra_menu, tearoff=0)
-        menu_pacientes.add_command(
-            label="Ver paciente",
-            command=lambda: cita.ver_paciente_proxima_cita(ventana)
-        )
-        barra_menu.add_cascade(label="PACIENTES", menu=menu_pacientes)
-
-        menu_consultas = tk.Menu(barra_menu, tearoff=0)
-        menu_consultas.add_command(
-            label="Registrar consulta (diagnóstico)",
-            command=lambda: consultas.registrar_consulta(ventana)
-        )
-        menu_consultas.add_command(
-            label="Ver historial de consultas",
-            command=lambda: consultas.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="CONSULTAS", menu=menu_consultas)
-
-    elif rol == "admin":
-        menu_doctores = tk.Menu(barra_menu, tearoff=0)
-        menu_doctores.add_command(
-            label="Insertar doctor",
-            command=lambda: doctores.insertar_doctor(ventana)
-        )
-        menu_doctores.add_command(
-            label="Consultas generales",
-            command=lambda: doctores.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="DOCTORES", menu=menu_doctores)
-
-        menu_empleados = tk.Menu(barra_menu, tearoff=0)
-        menu_empleados.add_command(
-            label="Insertar (agregar)",
-            command=lambda: empleados.insertar_empleado(ventana)
-        )
-        menu_empleados.add_command(
-            label="Consultas Generales",
-            command=lambda: empleados.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="EMPLEADOS", menu=menu_empleados)
-
-        menu_pacientes = tk.Menu(barra_menu, tearoff=0)
-        menu_pacientes.add_command(
-            label="Insertar (dar de alta)",
-            command=lambda: paciente.insertar_paciente(ventana)
-        )
-        menu_pacientes.add_command(
-            label="Consultas Generales",
-            command=lambda: paciente.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="PACIENTES", menu=menu_pacientes)
-
-        menu_medicamentos = tk.Menu(barra_menu, tearoff=0)
-        menu_medicamentos.add_command(
-            label="Insertar (dar de alta)",
-            command=lambda: medicamentos.insertar_medicamento(ventana)
-        )
-        menu_medicamentos.add_command(
-            label="Consultas generales",
-            command=lambda: medicamentos.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="MEDICAMENTOS", menu=menu_medicamentos)
-
-        menu_consultas = tk.Menu(barra_menu, tearoff=0)
-        menu_consultas.add_command(
-            label="Registrar consulta",
-            command=lambda: consultas.registrar_consulta(ventana)
-        )
-        menu_consultas.add_command(
-            label="Consultas generales",
-            command=lambda: consultas.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="CONSULTAS", menu=menu_consultas)
-
-        menu_citas = tk.Menu(barra_menu, tearoff=0)
-        menu_citas.add_command(
-            label="Registrar cita",
-            command=lambda: cita.registrar_cita(ventana)
-        )
-        menu_citas.add_command(
-            label="Modificar cita",
-            command=lambda: cita.modificar_cita(ventana)
-        )
-        menu_citas.add_command(
-            label="Consultas generales",
-            command=lambda: cita.consultas_generales(ventana)
-        )
-        barra_menu.add_cascade(label="CITAS", menu=menu_citas)
-
-    ventana.config(menu=barra_menu)
 
     # Contenido central con imagen empotrada
     contenedor = tk.Frame(ventana)
