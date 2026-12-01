@@ -23,7 +23,11 @@ stream
 BT /F2 16 Tf 60 735 Td (NUCLEO DE DIAGNOSTICO MEDICO) Tj ET
 BT /F1 10 Tf 60 718 Td (RECETA MEDICA OFICIAL) Tj ET
 0 0 0 rg
+<<<<<<< HEAD
 BT /F2 10 Tf 415 685 Td (Consulta ID: 2) Tj ET
+=======
+BT /F2 10 Tf 415 685 Td (Consulta ID: 1) Tj ET
+>>>>>>> Nico
 BT /F1 10 Tf 415 670 Td (Fecha: 23/11/2026  11:00) Tj ET
 0.122 0.306 0.471 rg
 BT /F2 11 Tf 45 685 Td (DATOS DEL MEDICO) Tj ET
