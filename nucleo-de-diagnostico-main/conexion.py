@@ -11,7 +11,7 @@ def conectar(usuario, contrasena):
             host="localhost",
             port="5432",
             dbname="nucleo_de_diagnostico",
-            user="postgres",
+            user="admin",
             password="1234",
         )
         print("Conexión exitosa")
