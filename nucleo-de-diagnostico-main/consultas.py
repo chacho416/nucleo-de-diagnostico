@@ -71,7 +71,7 @@ def _id_de(opcion):
 
 
 def _crear_pdf_receta(ruta_pdf, datos):
-    """Genera el archivo físico receta.pdf en formato Carta con los datos de la consulta."""
+    """Genera el archivo físico receta.pdf sin mostrar diagnóstico ni historial clínico."""
     def esc(texto):
         return (
             str(texto)
@@ -79,21 +79,6 @@ def _crear_pdf_receta(ruta_pdf, datos):
             .replace("(", "\\(")
             .replace(")", "\\)")
         )
-
-    def envolver(texto, ancho_max=82):
-        lineas = []
-        for parrafo in str(texto).splitlines():
-            palabras = parrafo.split(" ")
-            actual = ""
-            for p in palabras:
-                if len(actual) + len(p) + 1 <= ancho_max:
-                    actual = f"{actual} {p}".strip()
-                else:
-                    if actual:
-                        lineas.append(actual)
-                    actual = p
-            lineas.append(actual)
-        return lineas or [""]
 
     ops = []
 
@@ -128,33 +113,18 @@ def _crear_pdf_receta(ruta_pdf, datos):
 
     ops.append("0.75 0.75 0.75 RG 1 w 45 583 m 567 583 l S")
 
-    # Diagnóstico / Historial
-    y = 563
-    ops.append("0.122 0.306 0.471 rg")
-    ops.append(f"BT /F2 11 Tf 45 {y} Td (DIAGNOSTICO E HISTORIAL CLINICO) Tj ET")
-    y -= 18
-    ops.append("0 0 0 rg")
-    for linea in envolver(datos["diagnostico"], 84):
-        if y < 230:
-            break
-        ops.append(f"BT /F1 10 Tf 45 {y} Td ({esc(linea)}) Tj ET")
-        y -= 14
-
-    y -= 10
-    ops.append("0.75 0.75 0.75 RG 1 w 45 " + str(y) + " m 567 " + str(y) + " l S")
-    y -= 20
-
     # Prescripción / Medicamento
+    y = 560
     ops.append("0.122 0.306 0.471 rg")
-    ops.append(f"BT /F2 11 Tf 45 {y} Td (PRESCRIPCION MEDICA (Rp/)) Tj ET")
-    y -= 18
+    ops.append(f"BT /F2 12 Tf 45 {y} Td (PRESCRIPCION MEDICA (Rp/)) Tj ET")
+    y -= 24
     ops.append("0 0 0 rg")
-    ops.append(f"BT /F2 10 Tf 45 {y} Td (Medicamento: {esc(datos['medicamento'])}) Tj ET")
-    y -= 15
-    ops.append(f"BT /F1 10 Tf 45 {y} Td (Presentacion: {esc(datos['presentacion'])}   |   Via: {esc(datos['via'])}) Tj ET")
-    y -= 15
+    ops.append(f"BT /F2 11 Tf 45 {y} Td (Medicamento: {esc(datos['medicamento'])}) Tj ET")
+    y -= 20
+    ops.append(f"BT /F1 10 Tf 45 {y} Td (Presentacion: {esc(datos['presentacion'])}   |   Via de administracion: {esc(datos['via'])}) Tj ET")
+    y -= 20
     ops.append(f"BT /F1 10 Tf 45 {y} Td (Duracion del tratamiento: {esc(datos['dias'])}) Tj ET")
-    y -= 15
+    y -= 20
     ops.append(f"BT /F1 10 Tf 45 {y} Td (Horario de suministro: {esc(datos['horario'])}) Tj ET")
 
     # Firma del doctor al pie
